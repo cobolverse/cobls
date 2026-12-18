@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit and LSP tests
+        run: cargo test
+      - name: Build
+        run: cargo build --release
+      - name: Install GnuCOBOL
+        run: sudo apt-get update && sudo apt-get install -y gnucobol3
+      - name: Fetch cobfront's test programs
+        run: git clone --depth 1 https://github.com/iladin/cobfront ../cobfront
+      - name: Build crustsmith (skipped if it can't be cloned)
+        run: |
+          if git clone --depth 1 https://github.com/iladin/crustsmith ../crustsmith; then
+            cargo build --release --manifest-path ../crustsmith/Cargo.toml
+            echo "CRUSTSMITH=$(realpath ../crustsmith/target/release/crustsmith)" >> "$GITHUB_ENV"
+          else
+            echo "::notice::crustsmith is not reachable from CI, so only the checked-in samples run"
+          fi
+      - name: Layouts against cobc, references against the parser
+        run: tools/check.sh ../cobfront "${CRUSTSMITH:-}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cobls-linux-x64
+          path: target/release/cobls
+
+  vscode:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the extension
+        working-directory: editors/vscode
+        run: npm ci && npm run compile
+      - name: End-to-end test in VS Code
+        working-directory: editors/vscode
+        run: xvfb-run -a npm test
+      - name: Package a .vsix with the Linux server inside
+        working-directory: editors/vscode
+        run: mkdir -p server && cp ../../target/release/cobls server/ && npx vsce package --no-dependencies
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cobls-vscode-linux-x64
+          path: editors/vscode/*.vsix

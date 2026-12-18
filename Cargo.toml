@@ -1,0 +1,23 @@
+[package]
+name = "cobls"
+version = "0.1.0"
+edition = "2021"
+description = "A COBOL language server on cobfront: copybook go-to-definition, byte-layout hovers, diagnostics"
+license = "MIT"
+repository = "https://github.com/iladin/cobls"
+keywords = ["cobol", "lsp", "language-server", "copybook"]
+
+[lib]
+name = "cobls"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cobls"
+path = "src/main.rs"
+
+[dependencies]
+cobfront = { git = "https://github.com/iladin/cobfront", default-features = false }
+lsp-server = "0.7"
+lsp-types = "=0.95.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

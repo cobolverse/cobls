@@ -1,0 +1,126 @@
+{
+  "name": "cobls",
+  "displayName": "cobls: COBOL language server",
+  "description": "Copybook go-to-definition, byte-layout hovers and diagnostics for COBOL, on the cobfront parser",
+  "version": "0.1.0",
+  "publisher": "iladin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iladin/cobls"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "keywords": [
+    "cobol",
+    "copybook",
+    "lsp",
+    "gnucobol"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:cobol",
+    "onLanguage:COBOL",
+    "workspaceContains:**/*.{cbl,cob,cpy,CBL,COB,CPY}"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "cobol",
+        "aliases": [
+          "COBOL",
+          "cobol"
+        ],
+        "extensions": [
+          ".cbl",
+          ".cob",
+          ".cpy",
+          ".CBL",
+          ".COB",
+          ".CPY",
+          ".copy"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "configuration": {
+      "title": "cobls",
+      "properties": {
+        "cobls.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the cobls binary. Empty: the one bundled in the extension, then `cobls` on PATH."
+        },
+        "cobls.copybookPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "copybooks",
+            "copy",
+            "cpy"
+          ],
+          "description": "Directories searched for copybooks after the including file's own directory, relative to the workspace folder. $COBCPY is searched too."
+        },
+        "cobls.extensions": {
+          "type": "string",
+          "enum": [
+            "none",
+            "ferrobol",
+            "cobol2rust",
+            "all"
+          ],
+          "default": "none",
+          "description": "Syntax beyond GnuCOBOL's that cobfront should accept."
+        },
+        "cobls.binarySize": {
+          "type": "string",
+          "enum": [
+            "1-2-4-8",
+            "2-4-8",
+            "1--8"
+          ],
+          "enumDescriptions": [
+            "GnuCOBOL's default (and -std=mf): 1, 2, 4 or 8 bytes",
+            "IBM (-std=ibm): 2, 4 or 8 bytes",
+            "The fewest bytes that hold the digits"
+          ],
+          "default": "1-2-4-8",
+          "description": "Bytes given to a BINARY/COMP/COMP-5 item for its digits. This moves the offsets in hovers."
+        },
+        "cobls.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Log the LSP traffic to the cobls output channel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p . --noEmit && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/extension.js",
+    "package": "vsce package --no-dependencies",
+    "test": "node test/run.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.4.0"
+  }
+}
