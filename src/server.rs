@@ -106,9 +106,7 @@ impl State {
             analyses: HashMap::new(),
             wrappers: HashMap::new(),
         };
-        if let Some(o) = &init.initialization_options {
-            st.apply_settings(o);
-        }
+        st.apply_settings(init.initialization_options.as_ref().unwrap_or(&Value::Null));
         st
     }
 
@@ -134,6 +132,12 @@ impl State {
                 }
             })
             .collect();
+        // cobpkg projects: `COPY x OF pkg` resolves through the generated tree
+        if let Some(inc) = self.root.as_deref().and_then(crate::analysis::cobpkg_include) {
+            if !self.cfg.include_dirs.contains(&inc) {
+                self.cfg.include_dirs.push(inc);
+            }
+        }
     }
 
     fn path_of(uri: &Url) -> PathBuf {

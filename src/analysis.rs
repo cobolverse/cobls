@@ -102,6 +102,19 @@ impl CopyLoader for EditorLoader<'_> {
     }
 }
 
+/// The include tree of the cobpkg project containing `start`, if any:
+/// `.cobpkg/include` next to the nearest `cobpkg.toml` above `start`.
+/// cobpkg puts each package's copybooks in `<include>/<package>/`, which is
+/// where `COPY name OF package` already looks.
+pub fn cobpkg_include(start: &Path) -> Option<PathBuf> {
+    let start = canon(start);
+    start
+        .ancestors()
+        .find(|d| d.join("cobpkg.toml").is_file())
+        .map(|d| d.join(".cobpkg").join("include"))
+        .filter(|inc| inc.is_dir())
+}
+
 pub fn canon(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
