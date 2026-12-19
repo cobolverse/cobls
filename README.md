@@ -77,6 +77,12 @@ the same script on each push.
 Other editors take the same three settings as `initializationOptions`
 (`copybookPaths`, `binarySize`, `extensions`).
 
+**cobpkg projects.** When the workspace (or, for `cobls check` and `cobls
+layout`, the file's directory or a parent) has a `cobpkg.toml`, cobls also
+searches its `.cobpkg/include`, so `COPY JSON OF COBSTD` hovers and jumps to
+the copybook of the version in `cobpkg.lock`. Run `cobpkg fetch` once to
+create the tree. See [cobpkg](https://github.com/iladin/cobpkg).
+
 ## Time-travel debugging (cobrewind)
 
 The extension also registers the `cobrewind` debugger. Press F5 in a COBOL
