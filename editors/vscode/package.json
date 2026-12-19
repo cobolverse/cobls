@@ -1,7 +1,7 @@
 {
   "name": "cobls",
   "displayName": "cobls: COBOL language server",
-  "description": "Copybook go-to-definition, byte-layout hovers and diagnostics for COBOL, on the cobfront parser",
+  "description": "Copybook go-to-definition, byte-layout hovers and diagnostics for COBOL, on the cobfront parser; time-travel debugging with cobrewind",
   "version": "0.1.0",
   "publisher": "iladin",
   "license": "MIT",
@@ -14,7 +14,8 @@
   },
   "categories": [
     "Programming Languages",
-    "Linters"
+    "Linters",
+    "Debuggers"
   ],
   "keywords": [
     "cobol",
@@ -26,7 +27,9 @@
   "activationEvents": [
     "onLanguage:cobol",
     "onLanguage:COBOL",
-    "workspaceContains:**/*.{cbl,cob,cpy,CBL,COB,CPY}"
+    "workspaceContains:**/*.{cbl,cob,cpy,CBL,COB,CPY}",
+    "onDebugResolve:cobrewind",
+    "onDebugDynamicConfigurations:cobrewind"
   ],
   "contributes": {
     "languages": [
@@ -103,9 +106,126 @@
           ],
           "default": "off",
           "description": "Log the LSP traffic to the cobls output channel."
+        },
+        "cobls.cobrewind.path": {
+          "type": "string",
+          "default": "",
+          "description": "The cobrewind time-travel debugger (https://github.com/iladin/cobrewind): its cobrewind.py, or a command. Empty: `cobrewind` on PATH."
+        },
+        "cobls.cobrewind.cobol2rust": {
+          "type": "string",
+          "default": "",
+          "description": "cobol2rust.py, which cobrewind uses to build a recording program. Empty: cobrewind's own search ($COBREWIND_COBOL2RUST, PATH, a ../cobol2rust checkout)."
+        },
+        "cobls.cobrewind.python": {
+          "type": "string",
+          "default": "",
+          "description": "Python 3.9+ for running cobrewind.py. Empty: python3 (python on Windows)."
         }
       }
-    }
+    },
+    "breakpoints": [
+      {
+        "language": "cobol"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "cobrewind",
+        "label": "COBOL (cobrewind time travel)",
+        "languages": [
+          "cobol"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The COBOL source to record and debug.",
+                "default": "${file}"
+              },
+              "stdin": {
+                "type": "string",
+                "description": "A file the program reads on standard input."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Program arguments.",
+                "default": []
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory of the recorded run (default: the program's directory)."
+              },
+              "env": {
+                "type": "object",
+                "description": "Extra environment variables for the run."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first statement.",
+                "default": true
+              },
+              "outDir": {
+                "type": "string",
+                "description": "Where the build and the trace go (default: .cobrewind/ beside the program)."
+              },
+              "cobol2rust": {
+                "type": "string",
+                "description": "cobol2rust.py (overrides cobls.cobrewind.cobol2rust)."
+              },
+              "rustc": {
+                "type": "string",
+                "description": "rustc command (default: rustc)."
+              },
+              "parser": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "cobfront",
+                  "legacy"
+                ],
+                "description": "cobol2rust's front end."
+              },
+              "maxSteps": {
+                "type": "number",
+                "description": "Stop recording after this many statements (default 5,000,000)."
+              },
+              "trace": {
+                "type": "string",
+                "description": "Open a run recorded earlier (a .trace file) instead of recording one."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "cobrewind",
+            "request": "launch",
+            "name": "cobrewind: record and debug",
+            "program": "${file}",
+            "stopOnEntry": true
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "cobrewind: record and debug a COBOL program",
+            "description": "Record a run with cobol2rust --trace, then step forward and backward through it",
+            "body": {
+              "type": "cobrewind",
+              "request": "launch",
+              "name": "cobrewind: record and debug",
+              "program": "^\"\\${file}\"",
+              "stopOnEntry": true
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p . --noEmit && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/extension.js",

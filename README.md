@@ -70,9 +70,32 @@ the same script on each push.
 | `cobls.binarySize` | `1-2-4-8` | Bytes for a BINARY/COMP item of *n* digits. `1-2-4-8` is GnuCOBOL's default, `2-4-8` is IBM (`-std=ibm`), `1--8` is the fewest bytes that fit (`-std=mf`). |
 | `cobls.extensions` | `none` | Extra syntax for cobfront: `none`, `ferrobol`, `cobol2rust` or `all`. |
 | `cobls.path` | | The server binary, if not the bundled one or `cobls` on PATH. |
+| `cobls.cobrewind.path` | | [cobrewind](https://github.com/iladin/cobrewind)'s `cobrewind.py` (or a command), for time-travel debugging. Empty: `cobrewind` on PATH. |
+| `cobls.cobrewind.cobol2rust` | | `cobol2rust.py`, which cobrewind uses to record a run. |
+| `cobls.cobrewind.python` | `python3` | Python for running `cobrewind.py`. |
 
 Other editors take the same three settings as `initializationOptions`
 (`copybookPaths`, `binarySize`, `extensions`).
+
+## Time-travel debugging (cobrewind)
+
+The extension also registers the `cobrewind` debugger. Press F5 in a COBOL
+file (or add a launch configuration of type `cobrewind`): cobrewind builds
+the program with `cobol2rust --trace`, runs it once, and lets you move
+through the recorded run in both directions.
+
+- The reverse buttons in the debug toolbar: step back, run backward to the
+  previous breakpoint.
+- *Break on Value Change* on a field in the Variables view, then run
+  backward: you stop on the statement that last changed it, with its old
+  value showing.
+- Each 01 record has a `<bytes>` entry: its storage as GnuCOBOL lays it
+  out, field by field.
+- In the Debug Console, `who WS-TOTAL` lists every change to a field before
+  the current statement (step, line, old -> new); `help` lists the rest.
+
+It needs cobrewind, cobol2rust and rustc; see cobrewind's README. Only
+programs that cobol2rust's classic backend compiles can be recorded.
 
 ## Install
 
