@@ -90,8 +90,56 @@ exports.run = async function () {
   assert.ok(symbols && symbols.length > 0, "no symbols");
   console.log("symbols ok:", symbols.map((s) => s.name).join(", "));
 
+  await coverage(root);
   await debugWithCobrewind(root);
 };
+
+// Coverage: an lcov file and a cobcov JSON report load into VS Code's
+// coverage view; with COBCOV_PATH set (it needs cobol2rust and rustc too),
+// "COBOL: Run with Coverage" runs cobcov on rewind.cbl.
+async function coverage(root) {
+  const os = require("os");
+  const fs = require("fs");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cobls-cov-"));
+  const prog = path.join(root, "rewind.cbl");
+  const lcov = path.join(tmp, "lcov.info");
+  fs.writeFileSync(lcov, [
+    "TN:", `SF:${prog}`, "FN:17,MAIN", "FNDA:1,MAIN", "FNF:1", "FNH:1",
+    "BRDA:36,0,0,1", "BRDA:36,0,1,0", "BRF:2", "BRH:1",
+    "DA:18,1", "DA:36,1", "DA:40,0", "LF:3", "LH:2", "end_of_record", ""].join("\n"));
+  const a = await vscode.commands.executeCommand("cobls.coverage.load", lcov);
+  assert.deepStrictEqual(
+    [a.files, a.lines, a.linesHit, a.branches, a.branchesHit, a.declarations, a.declarationsHit],
+    [1, 3, 2, 2, 1, 1, 1]);
+  console.log("coverage lcov ok:", JSON.stringify(a));
+
+  const report = path.join(tmp, "report.json");
+  fs.writeFileSync(report, JSON.stringify({
+    format: "cobcov-report", version: 1, summary: {}, runs: [],
+    files: [{ path: prog, lines: { "18": [1], "32": [1], "33": [5] },
+      branches: { "32": [{ kind: "loop", labels: ["loop exit", "loop body"], hits: [1, 5] }] },
+      paragraphs: { "ADD-ALL": { line: 31, hits: 1 }, "LARGE-ACCOUNT-FEE": { line: 39, hits: 0 } } }],
+  }));
+  const b = await vscode.commands.executeCommand("cobls.coverage.load", report);
+  assert.deepStrictEqual([b.lines, b.branches, b.branchesHit, b.declarations, b.declarationsHit],
+    [3, 2, 2, 2, 1]);
+  console.log("coverage cobcov json ok:", JSON.stringify(b));
+
+  if (!process.env.COBCOV_PATH) {
+    console.log("cobcov run: skipped (COBCOV_PATH not set)");
+    return;
+  }
+  const cfg = vscode.workspace.getConfiguration("cobls.coverage");
+  await cfg.update("cobcov", process.env.COBCOV_PATH, vscode.ConfigurationTarget.Global);
+  await cfg.update("runArgs", ["run", "rewind.cbl"], vscode.ConfigurationTarget.Global);
+  const c = await vscode.commands.executeCommand("cobls.coverage.run", root);
+  assert.ok(c, "cobcov run gave no coverage (see the cobcov output channel)");
+  // ledger: every line runs, the IF never takes its else
+  assert.strictEqual(c.linesHit, c.lines);
+  assert.strictEqual(c.branches - c.branchesHit, 1);
+  assert.strictEqual(c.declarationsHit, 4);
+  console.log("cobcov run ok:", JSON.stringify(c));
+}
 
 // The cobrewind debugger, when COBREWIND_PATH names cobrewind.py (it needs
 // cobol2rust and rustc too): record rewind.cbl, stop at a breakpoint, step

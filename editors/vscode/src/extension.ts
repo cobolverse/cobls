@@ -9,6 +9,7 @@ import {
   TransportKind,
 } from "vscode-languageclient/node";
 import { registerCobrewind } from "./cobrewind";
+import { registerCoverage } from "./coverage";
 
 let client: LanguageClient | undefined;
 
@@ -33,6 +34,7 @@ function settings() {
 
 export async function activate(context: ExtensionContext): Promise<void> {
   registerCobrewind(context);
+  registerCoverage(context);
   const command = serverPath(context);
   const serverOptions: ServerOptions = {
     run: { command, args: ["--stdio"], transport: TransportKind.stdio },
