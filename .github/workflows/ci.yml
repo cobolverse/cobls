@@ -7,65 +7,66 @@ on:
 
 jobs:
   server:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Unit and LSP tests
-        run: cargo test
-      - name: Build
-        run: cargo build --release
-      - name: Install GnuCOBOL
-        run: sudo apt-get update && sudo apt-get install -y gnucobol3
-      - name: Fetch cobfront's test programs
-        run: git clone --depth 1 https://github.com/cobolverse/cobfront ../cobfront
-      - name: Build crustsmith (skipped if it can't be cloned)
-        run: |
-          if git clone --depth 1 https://github.com/cobolverse/crustsmith ../crustsmith; then
-            cargo build --release --manifest-path ../crustsmith/Cargo.toml
-            echo "CRUSTSMITH=$(realpath ../crustsmith/target/release/crustsmith)" >> "$GITHUB_ENV"
-          else
-            echo "::notice::crustsmith is not reachable from CI, so only the checked-in samples run"
-          fi
-      - name: Layouts against cobc, references against the parser
-        run: tools/check.sh ../cobfront "${CRUSTSMITH:-}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cobls-linux-x64
-          path: target/release/cobls
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@shared-ci
+    with:
+      name: server
+      runs-on: ubuntu-24.04
+      gnucobol: true
+      rust: stable
+      rust-cache: true
+      tools: cobfront  # its test programs
+      run: |
+        echo "::group::Unit and LSP tests"
+        cargo test
+        echo "::endgroup::"
+        echo "::group::Build"
+        cargo build --release
+        echo "::endgroup::"
+        echo "::group::Build crustsmith (skipped if it can't be cloned)"
+        if git clone -q --depth 1 https://github.com/cobolverse/crustsmith ../crustsmith; then
+          cargo build --release --manifest-path ../crustsmith/Cargo.toml
+          export CRUSTSMITH="$(realpath ../crustsmith/target/release/crustsmith)"
+        else
+          echo "::notice::crustsmith is not reachable from CI, so only the checked-in samples run"
+        fi
+        echo "::endgroup::"
+        echo "::group::Layouts against cobc, references against the parser"
+        tools/check.sh ../cobfront "${CRUSTSMITH:-}"
+        echo "::endgroup::"
+      artifact-name: cobls-linux-x64
+      artifact-path: target/release/cobls
+      artifact-if: success
 
   vscode:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build the extension
-        working-directory: editors/vscode
-        run: npm ci && npm run compile
-      - name: Fetch cobrewind and cobol2rust for the debugger test (skipped if they can't be cloned)
-        run: |
-          if git clone --depth 1 https://github.com/cobolverse/cobrewind ../cobrewind; then
-            # cobol2rust --trace: the PR branch until it is merged, then main
-            git clone --depth 1 --branch feat/trace-cobrewind https://github.com/cobolverse/cobol2rust ../cobol2rust \
-              || git clone --depth 1 https://github.com/cobolverse/cobol2rust ../cobol2rust
-            echo "COBREWIND_PATH=$(realpath ../cobrewind/cobrewind.py)" >> "$GITHUB_ENV"
-            echo "COBREWIND_COBOL2RUST=$(realpath ../cobol2rust/cobol2rust.py)" >> "$GITHUB_ENV"
-          else
-            echo "::notice::cobrewind is not reachable from CI, so the debugger test is skipped"
-          fi
-      - name: End-to-end test in VS Code
-        working-directory: editors/vscode
-        run: xvfb-run -a npm test
-      - name: Package a .vsix with the Linux server inside
-        working-directory: editors/vscode
-        run: mkdir -p server && cp ../../target/release/cobls server/ && npx vsce package --no-dependencies
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cobls-vscode-linux-x64
-          path: editors/vscode/*.vsix
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@shared-ci
+    with:
+      name: vscode
+      runs-on: ubuntu-24.04
+      rust: stable
+      rust-cache: true
+      node: "20"
+      run: |
+        cargo build --release
+        echo "::group::Build the extension"
+        (cd editors/vscode && npm ci && npm run compile)
+        echo "::endgroup::"
+        echo "::group::Fetch cobrewind and cobol2rust for the debugger test (skipped if they can't be cloned)"
+        if git clone -q --depth 1 https://github.com/cobolverse/cobrewind ../cobrewind; then
+          # cobol2rust --trace: the PR branch until it is merged, then main
+          git clone -q --depth 1 --branch feat/trace-cobrewind https://github.com/cobolverse/cobol2rust ../cobol2rust \
+            || git clone -q --depth 1 https://github.com/cobolverse/cobol2rust ../cobol2rust
+          export COBREWIND_PATH="$(realpath ../cobrewind/cobrewind.py)"
+          export COBREWIND_COBOL2RUST="$(realpath ../cobol2rust/cobol2rust.py)"
+        else
+          echo "::notice::cobrewind is not reachable from CI, so the debugger test is skipped"
+        fi
+        echo "::endgroup::"
+        echo "::group::End-to-end test in VS Code"
+        (cd editors/vscode && xvfb-run -a npm test)
+        echo "::endgroup::"
+        echo "::group::Package a .vsix with the Linux server inside"
+        (cd editors/vscode && mkdir -p server && cp ../../target/release/cobls server/ && npx vsce package --no-dependencies)
+        echo "::endgroup::"
+      artifact-name: cobls-vscode-linux-x64
+      artifact-path: editors/vscode/*.vsix
+      artifact-if: success
