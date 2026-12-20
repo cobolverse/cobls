@@ -52,7 +52,7 @@ export async function activate(context: ExtensionContext): Promise<void> {
     await client.start();
   } catch (e) {
     window.showErrorMessage(
-      `cobls could not start (${command}). Install it with \`cargo install --git https://github.com/iladin/cobls\` or set cobls.path. ${e}`
+      `cobls could not start (${command}). Install it with \`cargo install --git https://github.com/cobolverse/cobls\` or set cobls.path. ${e}`
     );
   }
 }

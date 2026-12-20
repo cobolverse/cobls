@@ -2,7 +2,7 @@
 // program once (cobol2rust --trace) and replays the recording, so the
 // reverse buttons, data breakpoints ("Break on Value Change") and the
 // Debug Console's `who NAME` all work on COBOL.
-// https://github.com/iladin/cobrewind
+// https://github.com/cobolverse/cobrewind
 import * as vscode from "vscode";
 
 const TYPE = "cobrewind";
