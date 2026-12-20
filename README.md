@@ -1,6 +1,6 @@
 # cobls
 
-A COBOL language server built on [cobfront](https://github.com/iladin/cobfront).
+A COBOL language server built on [cobfront](https://github.com/cobolverse/cobfront).
 Hover over any data item and it tells you where that item sits in its record,
 byte by byte. Go-to-definition follows names into copybooks, `REPLACING`
 included.
@@ -55,7 +55,7 @@ into one that prints `ADDRESS OF item - ADDRESS OF record` and `LENGTH OF item`
 for every item, runs it with `cobc`, and compares the result with cobls.
 `tools/check.sh` runs that over the test corpus under `-std=default`, `ibm` and
 `mf`, over cobfront's own test programs, and over fresh
-[crustsmith](https://github.com/iladin/crustsmith) programs, and also checks
+[crustsmith](https://github.com/cobolverse/crustsmith) programs, and also checks
 that every name in those programs resolves to its definition.
 
 Last local run (GnuCOBOL 3.1.2): every item agreed, more than 2,000 items
@@ -70,7 +70,7 @@ the same script on each push.
 | `cobls.binarySize` | `1-2-4-8` | Bytes for a BINARY/COMP item of *n* digits. `1-2-4-8` is GnuCOBOL's default, `2-4-8` is IBM (`-std=ibm`), `1--8` is the fewest bytes that fit (`-std=mf`). |
 | `cobls.extensions` | `none` | Extra syntax for cobfront: `none`, `ferrobol`, `cobol2rust` or `all`. |
 | `cobls.path` | | The server binary, if not the bundled one or `cobls` on PATH. |
-| `cobls.cobrewind.path` | | [cobrewind](https://github.com/iladin/cobrewind)'s `cobrewind.py` (or a command), for time-travel debugging. Empty: `cobrewind` on PATH. |
+| `cobls.cobrewind.path` | | [cobrewind](https://github.com/cobolverse/cobrewind)'s `cobrewind.py` (or a command), for time-travel debugging. Empty: `cobrewind` on PATH. |
 | `cobls.cobrewind.cobol2rust` | | `cobol2rust.py`, which cobrewind uses to record a run. |
 | `cobls.cobrewind.python` | `python3` | Python for running `cobrewind.py`. |
 
@@ -81,7 +81,7 @@ Other editors take the same three settings as `initializationOptions`
 layout`, the file's directory or a parent) has a `cobpkg.toml`, cobls also
 searches its `.cobpkg/include`, so `COPY JSON OF COBSTD` hovers and jumps to
 the copybook of the version in `cobpkg.lock`. Run `cobpkg fetch` once to
-create the tree. See [cobpkg](https://github.com/iladin/cobpkg).
+create the tree. See [cobpkg](https://github.com/cobolverse/cobpkg).
 
 ## Time-travel debugging (cobrewind)
 
@@ -106,7 +106,7 @@ programs that cobol2rust's classic backend compiles can be recorded.
 ## Install
 
 ```sh
-cargo install --git https://github.com/iladin/cobls
+cargo install --git https://github.com/cobolverse/cobls
 ```
 
 The VS Code extension is in [editors/vscode](editors/vscode). Each CI run

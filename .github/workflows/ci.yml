@@ -19,10 +19,10 @@ jobs:
       - name: Install GnuCOBOL
         run: sudo apt-get update && sudo apt-get install -y gnucobol3
       - name: Fetch cobfront's test programs
-        run: git clone --depth 1 https://github.com/iladin/cobfront ../cobfront
+        run: git clone --depth 1 https://github.com/cobolverse/cobfront ../cobfront
       - name: Build crustsmith (skipped if it can't be cloned)
         run: |
-          if git clone --depth 1 https://github.com/iladin/crustsmith ../crustsmith; then
+          if git clone --depth 1 https://github.com/cobolverse/crustsmith ../crustsmith; then
             cargo build --release --manifest-path ../crustsmith/Cargo.toml
             echo "CRUSTSMITH=$(realpath ../crustsmith/target/release/crustsmith)" >> "$GITHUB_ENV"
           else
@@ -50,10 +50,10 @@ jobs:
         run: npm ci && npm run compile
       - name: Fetch cobrewind and cobol2rust for the debugger test (skipped if they can't be cloned)
         run: |
-          if git clone --depth 1 https://github.com/iladin/cobrewind ../cobrewind; then
+          if git clone --depth 1 https://github.com/cobolverse/cobrewind ../cobrewind; then
             # cobol2rust --trace: the PR branch until it is merged, then main
-            git clone --depth 1 --branch feat/trace-cobrewind https://github.com/iladin/cobol2rust ../cobol2rust \
-              || git clone --depth 1 https://github.com/iladin/cobol2rust ../cobol2rust
+            git clone --depth 1 --branch feat/trace-cobrewind https://github.com/cobolverse/cobol2rust ../cobol2rust \
+              || git clone --depth 1 https://github.com/cobolverse/cobol2rust ../cobol2rust
             echo "COBREWIND_PATH=$(realpath ../cobrewind/cobrewind.py)" >> "$GITHUB_ENV"
             echo "COBREWIND_COBOL2RUST=$(realpath ../cobol2rust/cobol2rust.py)" >> "$GITHUB_ENV"
           else
