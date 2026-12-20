@@ -7,7 +7,7 @@ on:
 
 jobs:
   server:
-    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@shared-ci
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
     with:
       name: server
       runs-on: ubuntu-24.04
@@ -38,7 +38,7 @@ jobs:
       artifact-if: success
 
   vscode:
-    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@shared-ci
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
     with:
       name: vscode
       runs-on: ubuntu-24.04
