@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobls: a COBOL language server that knows every byte</title>
+<meta name="description" content="Hover over a COBOL data item and see where it sits in its record, byte by byte. Go to definition follows names into copybooks. Try it in the browser.">
+<meta property="og:title" content="cobls: a COBOL language server that knows every byte">
+<meta property="og:description" content="Hover over a data item and see where it sits in its record.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffd23f'/><path d='M4 0v18M10 0v9M16 0v18M22 0v9M28 0v18' stroke='%231a1b2e' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<a class="skip" href="#try">Skip to the editor</a>
+<header class="wrap top">
+  <a class="name" href="./">cobls</a>
+  <a class="opt" href="#does">What it does</a>
+  <a class="opt" href="#use">Use it</a>
+  <a href="https://github.com/cobolverse/cobls">GitHub</a>
+</header>
+<main>
+<div class="wrap hero">
+  <h1>Where does this field start?</h1>
+  <p class="lead">cobls is a COBOL language server. Point at any name in the program below and it tells you where the bytes are. The ruler is the whole record.</p>
+</div>
+<div class="ruler" id="ruler" tabindex="0" aria-label="The record, byte by byte"><div class="rule"></div></div>
+<section class="try" id="try">
+  <div class="wrap cols">
+    <div>
+      <div class="pane"><header>customer.cbl <span class="right">edit it</span></header><div id="src"></div></div>
+      <p class="row"><label for="binary">Size of a <code>COMP</code> item</label>
+        <select id="binary"><option value="1-2-4-8">1, 2, 4 or 8 bytes (GnuCOBOL)</option><option value="2-4-8">2, 4 or 8 bytes (IBM)</option><option value="1--8">as few as fit (Micro Focus)</option></select></p>
+    </div>
+    <div>
+      <div id="hover" aria-live="polite"></div>
+      <div id="problems"></div>
+    </div>
+  </div>
+</section>
+<section id="does" style="padding-top:1rem">
+  <div class="wrap">
+    <h2>In your editor</h2>
+    <div class="scroll"><table><tbody>
+      <tr><th>Hover</th><td>Offset, size, how the value is stored, what a <code>REDEFINES</code> overlays, and where each occurrence of a table lands</td></tr>
+      <tr><th>Go to definition</th><td>Follows a name into the copybook that declares it, through <code>COPY ... REPLACING</code></td></tr>
+      <tr><th>Diagnostics</th><td>Missing copybooks, undefined names and syntax errors, on the word that caused them</td></tr>
+      <tr><th>Outline</th><td>Records with their offsets, sections, paragraphs and files</td></tr>
+      <tr><th>Debugging in VS Code</th><td>Step backward through a run with <a href="https://cobolverse.github.io/cobrewind/">cobrewind</a></td></tr>
+      <tr><th>Coverage in VS Code</th><td>Lines and branches your tests never reached, from <a href="https://cobolverse.github.io/cobcov/">cobcov</a></td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+<section style="padding-top:0">
+  <div class="wrap cols">
+    <div><h2>Are the offsets right?</h2>
+      <p>GnuCOBOL is asked. A script turns a program into one that prints the address and length of every item, runs it, and compares the answer with cobls. CI does that for the test programs and for fresh random programs from <a href="https://cobolverse.github.io/crustsmith/">crustsmith</a>.</p></div>
+    <div id="use"><h2>Use it</h2>
+      <div class="pane"><pre>cargo install --git https://github.com/cobolverse/cobls</pre></div>
+      <p>It speaks the Language Server Protocol on standard input and output, so any editor with an LSP client can run it. The VS Code extension is in <a href="https://github.com/cobolverse/cobls/tree/main/editors/vscode">editors/vscode</a>.</p>
+      <p>For one file in a terminal:</p>
+      <div class="pane"><pre>cobls layout customer.cbl</pre></div></div>
+  </div>
+</section>
+</main>
+<footer class="end"><div class="wrap">
+  <p>Part of <a href="https://cobolverse.github.io/">cobolverse</a>, and built on <a href="https://cobolverse.github.io/cobfront/">cobfront</a>. This page runs cobls itself, compiled to WebAssembly. <span class="dim">Built from <a data-commit></a>.</span></p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

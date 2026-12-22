@@ -1,5 +1,7 @@
 # cobls
 
+**[cobolverse.github.io/cobls](https://cobolverse.github.io/cobls/)**: point at a field and see where its bytes are.
+
 A COBOL language server built on [cobfront](https://github.com/cobolverse/cobfront).
 Hover over any data item and it tells you where that item sits in its record,
 byte by byte. Go-to-definition follows names into copybooks, `REPLACING`
