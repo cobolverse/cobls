@@ -25,10 +25,14 @@ fn uri(p: &Path) -> String {
 
 impl Client {
     fn start(init_options: Value) -> Client {
+        Client::start_at(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus"), init_options)
+    }
+
+    fn start_at(root: &Path, init_options: Value) -> Client {
         let (server, client) = Connection::memory();
         let h = thread::spawn(move || cobls::server::run(server).unwrap());
         let mut c = Client { conn: client, next: 1, server: Some(h), notes: vec![] };
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
+        let root = root.to_path_buf();
         let r = c.request(
             "initialize",
             json!({ "capabilities": {}, "rootUri": uri(&root), "initializationOptions": init_options }),
@@ -306,4 +310,34 @@ fn free_format_and_tabs() {
     assert_eq!(d, json!([]));
     let h = c.hover(&p, "TOTAL-AMT", 1);
     assert!(h.contains("Offset 3, 4 bytes"), "{h}");
+}
+
+#[test]
+fn cobpkg_copy_of_package() {
+    // A cobpkg project: `COPY ORDER OF SHOP` resolves through .cobpkg/include
+    // with no copybookPaths setting.
+    let root = std::env::temp_dir().join(format!("cobls-cobpkg-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join(".cobpkg/include/SHOP")).unwrap();
+    std::fs::create_dir_all(root.join("bin")).unwrap();
+    std::fs::write(root.join("cobpkg.toml"), "[package]\nname = \"app\"\nversion = \"0.1.0\"\n").unwrap();
+    let cpy = root.join(".cobpkg/include/SHOP/ORDER.cpy");
+    std::fs::write(&cpy, "       01 ORDER-REC.\n          05 ORDER-ID   PIC 9(6).\n          05 ORDER-AMT  PIC S9(7)V99 COMP-3.\n").unwrap();
+    let p = root.join("bin/app.cbl");
+    std::fs::write(
+        &p,
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. APP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY ORDER OF SHOP.\n       PROCEDURE DIVISION.\n           MOVE 1 TO ORDER-ID\n           DISPLAY ORDER-AMT\n           STOP RUN.\n",
+    )
+    .unwrap();
+    let root = root.canonicalize().unwrap();
+    let p = p.canonicalize().unwrap();
+    let mut c = Client::start_at(&root, json!({}));
+    let d = c.open(&p);
+    assert_eq!(d, json!([]), "{d}");
+    let def = c.at("textDocument/definition", &p, "ORDER-AMT", 0);
+    assert_eq!(def["uri"], json!(uri(&root.join(".cobpkg/include/SHOP/ORDER.cpy"))));
+    let h = c.hover(&p, "ORDER-AMT", 0);
+    assert!(h.contains("5 bytes"), "{h}");
+    drop(c);
+    let _ = std::fs::remove_dir_all(&root);
 }

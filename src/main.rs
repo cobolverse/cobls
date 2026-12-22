@@ -107,7 +107,18 @@ fn options(args: &[String]) -> (Config, Vec<PathBuf>) {
         }
         i += 1;
     }
+    add_cobpkg_include(&mut cfg, files.first());
     (cfg, files)
+}
+
+/// In a cobpkg project, also search its include tree (`COPY x OF pkg`).
+fn add_cobpkg_include(cfg: &mut Config, file: Option<&PathBuf>) {
+    let dir = file.and_then(|f| f.parent()).map(|d| if d.as_os_str().is_empty() { std::path::Path::new(".") } else { d });
+    if let Some(inc) = dir.and_then(cobls::analysis::cobpkg_include) {
+        if !cfg.include_dirs.contains(&inc) {
+            cfg.include_dirs.push(inc);
+        }
+    }
 }
 
 fn layout(args: &[String]) {
@@ -141,6 +152,7 @@ fn layout(args: &[String]) {
         eprintln!("cobls layout: no file");
         std::process::exit(2)
     };
+    add_cobpkg_include(&mut cfg, Some(&file));
     let text = match std::fs::read(&file) {
         Ok(b) => cobfront::source::decode(&b),
         Err(e) => {

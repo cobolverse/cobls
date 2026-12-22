@@ -1,6 +1,6 @@
 // COBOL code coverage in VS Code's own coverage view: green and red
 // gutters, branch counts and per-file percentages. It reads what cobcov
-// (https://github.com/iladin/cobcov) writes, its JSON report (with branch
+// (https://github.com/cobolverse/cobcov) writes, its JSON report (with branch
 // names such as "WHEN 2" or "AT END") or any lcov file, and reloads when the
 // file changes. "COBOL: Run with Coverage" runs cobcov and shows the result.
 import * as cp from "child_process";

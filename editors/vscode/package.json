@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/iladin/cobls"
+    "url": "https://github.com/cobolverse/cobls"
   },
   "engines": {
     "vscode": "^1.88.0"
@@ -124,7 +124,7 @@
         "cobls.cobrewind.path": {
           "type": "string",
           "default": "",
-          "description": "The cobrewind time-travel debugger (https://github.com/iladin/cobrewind): its cobrewind.py, or a command. Empty: `cobrewind` on PATH."
+          "description": "The cobrewind time-travel debugger (https://github.com/cobolverse/cobrewind): its cobrewind.py, or a command. Empty: `cobrewind` on PATH."
         },
         "cobls.cobrewind.cobol2rust": {
           "type": "string",
@@ -134,7 +134,7 @@
         "cobls.coverage.cobcov": {
           "type": "string",
           "default": "",
-          "description": "cobcov, code coverage for COBOL (https://github.com/iladin/cobcov): its cobcov.py, or a command. Empty: `cobcov` on PATH."
+          "description": "cobcov, code coverage for COBOL (https://github.com/cobolverse/cobcov): its cobcov.py, or a command. Empty: `cobcov` on PATH."
         },
         "cobls.coverage.python": {
           "type": "string",
