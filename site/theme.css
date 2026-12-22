@@ -1,0 +1,32 @@
+@font-face { font-family: Atkinson; src: url(fonts/atkinson-hyperlegible-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(fonts/atkinson-hyperlegible-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  color-scheme: light;
+  --bg: #fffdf5; --fg: #1a1b2e; --dim: #5a5c75; --tint: #eeebdd; --card: #fff; --line: #cfcbb8; --accent: #3438c4; --on-accent: #fff;
+  --code-bg: #fff; --code-fg: #1a1b2e; --kw: #3438c4; --str: #97410e; --num: #0b6e5f; --com: #6b6d82; --mark: #ffe37a;
+  --ruler: #ffd23f; --display: Atkinson, system-ui, sans-serif; --body: Atkinson, system-ui, sans-serif;
+}
+.hero { padding-block: 1.5rem 2.5rem; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); letter-spacing: -.03em; max-width: 15ch; }
+
+/* The ruler: a record, one unit per byte. */
+.ruler { background: var(--ruler); border-block: 2px solid var(--fg); overflow-x: auto; position: sticky; top: 0; z-index: 3; }
+.ruler .rule { position: relative; min-width: calc(var(--bytes) * 9.5px); margin-inline: max(1.25rem, (100vw - var(--wide)) / 2); }
+.ticks { height: 34px; background: repeating-linear-gradient(90deg, var(--fg) 0 1px, transparent 1px calc(100% / var(--bytes))) 0 0 / 100% 9px no-repeat; position: relative; border-right: 1px solid var(--fg); }
+.ticks b { position: absolute; top: 0; font: 700 .78rem/1 var(--mono); padding: 15px 0 0 4px; height: 26px; border-left: 2px solid var(--fg); }
+.lane { position: relative; height: 34px; margin-bottom: 6px; }
+.lane button { position: absolute; top: 0; height: 100%; border: 1px solid var(--fg); background: #fffdf5; color: var(--fg); font: .78rem var(--mono); padding: 0 3px; overflow: hidden; white-space: nowrap; text-align: left; cursor: pointer; }
+.lane button.on { background: var(--accent); color: #fff; }
+.lane button.in { background: #c9cbff; }
+
+.try { padding-top: 2rem; }
+.try .cols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+#src { height: 33rem; }
+#src textarea { cursor: help; }
+#src .word { background: var(--mark); }
+#hover { min-height: 17rem; font-size: 1rem; }
+#hover > :first-child { margin-top: 0; }
+#hover pre { background: var(--card); border: 1px solid var(--line); padding: .6rem .8rem; overflow-x: auto; font-size: .84rem; }
+#hover table { font-size: .9rem; }
+.bad { color: #a8200d; font-family: var(--mono); font-size: .85rem; }
+@media (max-width: 860px) { .try .cols { grid-template-columns: minmax(0, 1fr); } #src { height: 24rem; } }
