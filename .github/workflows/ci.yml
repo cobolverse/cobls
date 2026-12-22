@@ -48,7 +48,7 @@ jobs:
       - name: Build the extension
         working-directory: editors/vscode
         run: npm ci && npm run compile
-      - name: Fetch cobrewind and cobol2rust for the debugger test (skipped if they can't be cloned)
+      - name: Fetch cobrewind and cobol2rust for the debugger and coverage tests (skipped if they can't be cloned)
         run: |
           if git clone --depth 1 https://github.com/cobolverse/cobrewind ../cobrewind; then
             # cobol2rust --trace: the PR branch until it is merged, then main
@@ -58,6 +58,13 @@ jobs:
             echo "COBREWIND_COBOL2RUST=$(realpath ../cobol2rust/cobol2rust.py)" >> "$GITHUB_ENV"
           else
             echo "::notice::cobrewind is not reachable from CI, so the debugger test is skipped"
+          fi
+      - name: Fetch cobcov for the coverage test (skipped if it can't be cloned)
+        run: |
+          if git clone --depth 1 https://github.com/cobolverse/cobcov ../cobcov && [ -d ../cobol2rust ]; then
+            echo "COBCOV_PATH=$(realpath ../cobcov/cobcov.py)" >> "$GITHUB_ENV"
+          else
+            echo "::notice::cobcov is not reachable from CI, so the coverage run test is skipped"
           fi
       - name: End-to-end test in VS Code
         working-directory: editors/vscode

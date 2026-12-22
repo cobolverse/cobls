@@ -1,7 +1,7 @@
 {
   "name": "cobls",
   "displayName": "cobls: COBOL language server",
-  "description": "Copybook go-to-definition, byte-layout hovers and diagnostics for COBOL, on the cobfront parser; time-travel debugging with cobrewind",
+  "description": "Copybook go-to-definition, byte-layout hovers and diagnostics for COBOL, on the cobfront parser; time-travel debugging with cobrewind; code coverage with cobcov",
   "version": "0.1.0",
   "publisher": "iladin",
   "license": "MIT",
@@ -10,12 +10,13 @@
     "url": "https://github.com/cobolverse/cobls"
   },
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.88.0"
   },
   "categories": [
     "Programming Languages",
     "Linters",
-    "Debuggers"
+    "Debuggers",
+    "Testing"
   ],
   "keywords": [
     "cobol",
@@ -29,9 +30,22 @@
     "onLanguage:COBOL",
     "workspaceContains:**/*.{cbl,cob,cpy,CBL,COB,CPY}",
     "onDebugResolve:cobrewind",
-    "onDebugDynamicConfigurations:cobrewind"
+    "onDebugDynamicConfigurations:cobrewind",
+    "workspaceContains:**/.cobcov/report.json"
   ],
   "contributes": {
+    "commands": [
+      {
+        "command": "cobls.coverage.run",
+        "title": "Run with Coverage (cobcov)",
+        "category": "COBOL"
+      },
+      {
+        "command": "cobls.coverage.load",
+        "title": "Show Coverage from a File (lcov or cobcov JSON)",
+        "category": "COBOL"
+      }
+    ],
     "languages": [
       {
         "id": "cobol",
@@ -116,6 +130,38 @@
           "type": "string",
           "default": "",
           "description": "cobol2rust.py, which cobrewind uses to build a recording program. Empty: cobrewind's own search ($COBREWIND_COBOL2RUST, PATH, a ../cobol2rust checkout)."
+        },
+        "cobls.coverage.cobcov": {
+          "type": "string",
+          "default": "",
+          "description": "cobcov, code coverage for COBOL (https://github.com/cobolverse/cobcov): its cobcov.py, or a command. Empty: `cobcov` on PATH."
+        },
+        "cobls.coverage.python": {
+          "type": "string",
+          "default": "",
+          "description": "Python 3.9+ for running cobcov.py. Empty: python3 (python on Windows)."
+        },
+        "cobls.coverage.runArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "cutlass",
+            "."
+          ],
+          "description": "What \"COBOL: Run with Coverage\" runs, as cobcov arguments, in the workspace folder: by default every cutlass test suite (.cut) in it. For one program: [\"run\", \"prog.cbl\"]."
+        },
+        "cobls.coverage.files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/.cobcov/report.json",
+            "**/lcov.info"
+          ],
+          "description": "Coverage files shown in VS Code's coverage view whenever they are written: cobcov's JSON report (branch names such as WHEN 2) or lcov."
         },
         "cobls.cobrewind.python": {
           "type": "string",
@@ -237,7 +283,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "@types/vscode": "~1.85.0",
+    "@types/vscode": "~1.88.0",
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^3.2.0",
     "esbuild": "^0.24.2",
