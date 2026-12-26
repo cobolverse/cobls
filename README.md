@@ -1,5 +1,7 @@
 # cobls
 
+**[cobolverse.github.io/cobls](https://cobolverse.github.io/cobls/)**: point at a field and see where its bytes are.
+
 A COBOL language server built on [cobfront](https://github.com/cobolverse/cobfront).
 Hover over any data item and it tells you where that item sits in its record,
 byte by byte. Go-to-definition follows names into copybooks, `REPLACING`
@@ -73,6 +75,10 @@ the same script on each push.
 | `cobls.cobrewind.path` | | [cobrewind](https://github.com/cobolverse/cobrewind)'s `cobrewind.py` (or a command), for time-travel debugging. Empty: `cobrewind` on PATH. |
 | `cobls.cobrewind.cobol2rust` | | `cobol2rust.py`, which cobrewind uses to record a run. |
 | `cobls.cobrewind.python` | `python3` | Python for running `cobrewind.py`. |
+| `cobls.coverage.cobcov` | | [cobcov](https://github.com/cobolverse/cobcov)'s `cobcov.py` (or a command), for code coverage. Empty: `cobcov` on PATH. |
+| `cobls.coverage.python` | `python3` | Python for running `cobcov.py`. |
+| `cobls.coverage.runArgs` | `["cutlass", "."]` | What *COBOL: Run with Coverage* runs, as cobcov arguments, in the workspace folder. For one program: `["run", "prog.cbl"]`. |
+| `cobls.coverage.files` | `["**/.cobcov/report.json", "**/lcov.info"]` | Coverage files shown whenever they are written. |
 
 Other editors take the same three settings as `initializationOptions`
 (`copybookPaths`, `binarySize`, `extensions`).
@@ -102,6 +108,27 @@ through the recorded run in both directions.
 
 It needs cobrewind, cobol2rust and rustc; see cobrewind's README. Only
 programs that cobol2rust's classic backend compiles can be recorded.
+
+## Code coverage (cobcov)
+
+Coverage shows in VS Code's own coverage view: green and red gutters on
+lines, how often each line ran, which branches were never taken (with
+cobcov's names for them: `then`/`else`, `WHEN 2`, `loop body`, `AT END`),
+paragraphs as declarations, and percentages per file in the explorer and
+the Test Coverage panel.
+
+- **COBOL: Run with Coverage (cobcov)** runs
+  [cobcov](https://github.com/cobolverse/cobcov) (by default
+  `cobcov cutlass .`: every cutlass test suite in the folder) and shows the
+  result. It is also the coverage run profile in the Testing view.
+- **COBOL: Show Coverage from a File** loads an lcov file or a cobcov JSON
+  report from anywhere (CI artifacts too).
+- A coverage file matching `cobls.coverage.files` reloads by itself when it
+  is written, so `cobcov report -f json -o .cobcov/report.json` in a
+  terminal updates the editor.
+
+Run with Coverage needs cobcov, cobol2rust and rustc (and cutlass for test
+suites); loading a file needs nothing.
 
 ## Install
 

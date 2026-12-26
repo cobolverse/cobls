@@ -50,7 +50,7 @@ jobs:
         echo "::group::Build the extension"
         (cd editors/vscode && npm ci && npm run compile)
         echo "::endgroup::"
-        echo "::group::Fetch cobrewind and cobol2rust for the debugger test (skipped if they can't be cloned)"
+        echo "::group::Fetch cobrewind and cobol2rust for the debugger and coverage tests (skipped if they can't be cloned)"
         if git clone -q --depth 1 https://github.com/cobolverse/cobrewind ../cobrewind; then
           # cobol2rust --trace: the PR branch until it is merged, then main
           git clone -q --depth 1 --branch feat/trace-cobrewind https://github.com/cobolverse/cobol2rust ../cobol2rust \
@@ -59,6 +59,13 @@ jobs:
           export COBREWIND_COBOL2RUST="$(realpath ../cobol2rust/cobol2rust.py)"
         else
           echo "::notice::cobrewind is not reachable from CI, so the debugger test is skipped"
+        fi
+        echo "::endgroup::"
+        echo "::group::Fetch cobcov for the coverage test (skipped if it can't be cloned)"
+        if git clone -q --depth 1 https://github.com/cobolverse/cobcov ../cobcov && [ -d ../cobol2rust ]; then
+          export COBCOV_PATH="$(realpath ../cobcov/cobcov.py)"
+        else
+          echo "::notice::cobcov is not reachable from CI, so the coverage run test is skipped"
         fi
         echo "::endgroup::"
         echo "::group::End-to-end test in VS Code"
